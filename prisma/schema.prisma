@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  password  String
+  rol       String   @default("Empleado")
+  creadoEn  DateTime @default(now())
+
+}
+
+model Producto {
+  id       Int            @id @default(autoincrement())
+  nombre   String
+  estado   Boolean        @default(true)
+  detalles DetalleVenta[]
+  lotes    Lote[]
+  codigos CodigoBarra[]
+}
+
+model CodigoBarra{
+  id Int @id @default(autoincrement())
+  codigoBarra String @unique
+  productoId Int
+
+  producto         Producto @relation(fields: [productoId], references: [id])
+
+}
+
+model Lote {
+  id                Int     @id @default(autoincrement())
+  numeroLote        String
+  cantidadInicial   Int
+  cantidadDisponible Int
+  precioVenta       Float
+  productoId        Int
+
+  producto          Producto @relation(fields: [productoId], references: [id])
+  detalles   DetalleVenta[]
+
+  @@unique([productoId, numeroLote])
+}
+
+model Venta {
+  id         Int            @id @default(autoincrement())
+  fecha      DateTime       @default(now())
+  total      Float 
+  detalles   DetalleVenta[]
+}
+
+model DetalleVenta {
+  id             Int      @id @default(autoincrement())
+  cantidad       Int
+  precioUnitario Float
+  total          Float
+  productoId     Int
+  loteId         Int
+  ventaId        Int
+
+  producto       Producto @relation(fields: [productoId], references: [id])
+  lote           Lote     @relation(fields: [loteId], references: [id])
+  venta          Venta    @relation(fields: [ventaId], references: [id])
+}
